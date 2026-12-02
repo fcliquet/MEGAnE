@@ -142,6 +142,8 @@ def main():
     ap.add_argument("--calls", required=True)
     ap.add_argument("--window", type=int, default=100)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--trio", action="append", metavar="FATHER,MOTHER,CHILD",
+                    help="trio for the Mendelian check (repeatable; default HG00731,HG00732,HG00733)")
     a = ap.parse_args()
     cen = centromeres(a.cytoband)
     truth, allsites = read_truth(a.truth)
@@ -173,16 +175,17 @@ def main():
             rows.append(dict(tool=tool, sample=sample, set=label, family=fam, calls=len(cf), truth=len(tf), tp=tp,
                              fp=fp, fp_in_other_samples=fp_pop, fn=fn, precision=round(prec, 3), recall=round(rec, 3),
                              f1=round(f1, 3), gt_concordance=round(gt_ok / gt_called, 3) if gt_called else "",
-                             median_bp_offset=dist[len(dist) // 2] if dist else ""))
+                             median_bp_offset=dist[len(dist) // 2] if dist else "",
+                             gt_right_of_tp=round(gt_ok / tp, 3) if tp else ""))
     with open(a.out + ".metrics.tsv", "w") as o:
         w = csv.DictWriter(o, fieldnames=list(rows[0]), delimiter="\t")
         w.writeheader()
         w.writerows(rows)
     # trio: Mendelian consistency of each tool's calls in the child
-    trio = ("HG00731", "HG00732", "HG00733")
+    trios = [tuple(t.split(",")) for t in a.trio] if a.trio else [("HG00731", "HG00732", "HG00733")]
     with open(a.out + ".trio.tsv", "w") as o:
-        o.write("tool\tset\tfamily\tchild_calls\tconsistent\tinconsistent\tapparent_de_novo\tconsistency\n")
-        for (tool, s, label) in sorted(calls_by):
+        o.write("tool\tset\tchild\tfamily\tchild_calls\tconsistent\tinconsistent\tapparent_de_novo\tconsistency\n")
+        for trio, (tool, s, label) in ((t, k) for t in trios for k in sorted(calls_by)):
             if s != trio[2] or (tool, trio[0], label) not in calls_by or (tool, trio[1], label) not in calls_by:
                 continue
             kid = calls_by[(tool, s, label)]
@@ -218,7 +221,7 @@ def main():
                     else:
                         bad += 1
                 n = ok + bad
-                o.write(f"{tool}\t{label}\t{fam}\t{len(k)}\t{ok}\t{bad}\t{dn}\t{round(ok / n, 3) if n else ''}\n")
+                o.write(f"{tool}\t{label}\t{trio[2]}\t{fam}\t{len(k)}\t{ok}\t{bad}\t{dn}\t{round(ok / n, 3) if n else ''}\n")
 
 
 if __name__ == "__main__":

@@ -23,6 +23,8 @@ side only, so no breakpoint pair forms. On the same genomes xTea finds 92% of SV
 | `sva_funnel.py` | for each true insertion of a family, the last MEGAnE step that still has it (evidence, pair, kept, pooled, filtered, final, PASS) and what failed there; needs the reference RepeatMasker `.out` given to MEGAnE (`-repout`, copied out of the image) |
 | `sva_rescue.py` | SVA rescue prototype: `candidates` writes candidate sites with features (and truth labels), `apply` writes MEGAnE's VCF with the SVA calls kept by a rule file |
 | `rules/frozen_v1_R5.json` | rule set frozen on the tuning genomes (primary); `frozen_v1.json` is the same without the hybrid-only rule R5 |
+| `sva_genotype.py` | genotypes for the SVA calls added by `sva_rescue.py` with MEGAnE's own genotyper: `bed` adds them (`confidence:low`, so MEGAnE's fitted thresholds do not move) to the run's `MEI_final_gaussian.bed`, `merge` copies the copy numbers into the rescued VCF; `--undecided hom` calls undecided (CN 1.5) PASS SVAs homozygous |
+| `run_megane_geno.sh` | `call_genotype_38 -only_geno -only_ins` on `$WORK/geno/<label>/<sample>`, with depth and sex from the original run's log |
 | `sva_5prime.py` | for each site of the funnel table, the clipped reads at the SVA 5′ junction: how many, BLAST hits before thresholds, hexamer content, and the class of the 5′ end |
 
 ## Reproducibility: the repeat k-mer bug
@@ -61,7 +63,8 @@ python3 bench/score_mei.py --truth $TRUTH --cytoband $CYTOBAND --calls calls.tsv
 ```
 
 `score_mei.py` reads a whitespace-separated table `tool sample set path`; a set name starting with `PASS`
-keeps PASS records only, and one ending in `gt` keeps calls genotyped 0/1 or 1/1. MEGAnE genotypes are read
+keeps PASS records only, and one ending in `gt` keeps calls genotyped 0/1 or 1/1. `--trio FATHER,MOTHER,CHILD` (repeatable)
+sets the trios of the Mendelian check; `gt_right_of_tp` is the share of true calls with the right genotype. MEGAnE genotypes are read
 from `FORMAT/CN` (1 = 0/1, 2 = 1/1).
 
 Do not tune anything on the `heldout` genomes: score them once, with frozen settings.

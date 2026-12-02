@@ -1,0 +1,82 @@
+{
+ "R0": [
+  {
+   "ref_sva_dist": [
+    null,
+    999
+   ]
+  }
+ ],
+ "R2": [
+  {
+   "ref_sva_dist": [
+    1000,
+    null
+   ]
+  }
+ ],
+ "R3": [
+  {
+   "ref_sva_dist": [
+    1000,
+    null
+   ],
+   "hyb_sva": [
+    2,
+    null
+   ],
+   "polya_any": [
+    1,
+    null
+   ],
+   "sva_clips": [
+    1,
+    null
+   ],
+   "clips_opp_any": [
+    1,
+    null
+   ]
+  }
+ ],
+ "R4": [
+  {
+   "ref_sva_dist": [
+    1000,
+    null
+   ],
+   "chim_total": [
+    8,
+    null
+   ]
+  }
+ ],
+ "R1": [
+  {
+   "ref_sva_dist": [
+    1000,
+    null
+   ]
+  }
+ ],
+ "R5": [
+  {
+   "ref_sva_dist": [
+    1000,
+    null
+   ],
+   "hyb_sva": [
+    5,
+    null
+   ],
+   "hyb_right_minus": [
+    1,
+    null
+   ],
+   "polya_opp": [
+    2,
+    null
+   ]
+  }
+ ]
+}

@@ -20,6 +20,10 @@ side only, so no breakpoint pair forms. On the same genomes xTea finds 92% of SV
 | `check_rep_kmers.py` | checks `convert_rep_to_2bit_k11.so` against an independent count of repeat 11-mers, over several runs |
 | `score_mei.py` | precision, recall, genotype agreement per family against HGSVC3 |
 | `sva_status.py` | what MEGAnE did with each true SVA, using the final VCF and the intermediate files |
+| `sva_funnel.py` | for each true insertion of a family, the last MEGAnE step that still has it (evidence, pair, kept, pooled, filtered, final, PASS) and what failed there; needs the reference RepeatMasker `.out` given to MEGAnE (`-repout`, copied out of the image) |
+| `sva_rescue.py` | SVA rescue prototype: `candidates` writes candidate sites with features (and truth labels), `apply` writes MEGAnE's VCF with the SVA calls kept by a rule file |
+| `rules/frozen_v1_R5.json` | rule set frozen on the tuning genomes (primary); `frozen_v1.json` is the same without the hybrid-only rule R5 |
+| `sva_5prime.py` | for each site of the funnel table, the clipped reads at the SVA 5′ junction: how many, BLAST hits before thresholds, hexamer content, and the class of the 5′ end |
 
 ## Reproducibility: the repeat k-mer bug
 

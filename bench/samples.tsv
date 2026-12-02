@@ -1,0 +1,14 @@
+sample	role	population	md5	url
+HG00731	tune	PUR	8e1c3b989bec200bba2c675d426978cc	https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3241754/HG00731.final.cram
+HG00732	tune	PUR	09a5b7c05d7c7acb2805a95fa4f371f4	https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3241755/HG00732.final.cram
+HG00733	tune	PUR	e8d20a541647411285090cdc051a4b01	https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/additional_698_related/data/ERR3988823/HG00733.final.cram
+NA19240	tune	YRI	e6d4b9e1e19d1f4d4f5de6a0d16d9c10	https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/additional_698_related/data/ERR3989410/NA19240.final.cram
+HG00096	heldout	GBR	d3354f61a055adfcfc988470bc507b2d	https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240114/HG00096.final.cram
+HG00512	heldout	CHS	2d2d368c0524c49063e5720e593272c4	https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/additional_698_related/data/ERR3988780/HG00512.final.cram
+HG00513	heldout	CHS	f1d91b919c12b29695c266ad2ac1de95	https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3241684/HG00513.final.cram
+HG00514	heldout	CHS	6d2486c4c40e485aee318d005c396fbb	https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/additional_698_related/data/ERR3988781/HG00514.final.cram
+HG01114	heldout	CLM	4533f9230cee96120a1b941fd992b5d8	https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/additional_698_related/data/ERR3988843/HG01114.final.cram
+NA19036	heldout	LWK	a37950c1082f651a7b06bd49059eaf68	https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3239695/NA19036.final.cram
+NA19238	heldout	YRI	85b877e013035fa239e614004d74c98d	https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3239453/NA19238.final.cram
+NA19239	heldout	YRI	155b2fdac4b19b6ca06abdcaa9d9d721	https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3239454/NA19239.final.cram
+NA20847	heldout	GIH	c14b71d6a00d92bbcae223e4f458c878	https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3239999/NA20847.final.cram

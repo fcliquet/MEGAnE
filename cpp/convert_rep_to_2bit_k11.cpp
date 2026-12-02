@@ -21,6 +21,8 @@
 #include <fstream>
 #include <iostream>
 #include <vector>
+#include <string>
+#include <algorithm>
 #include <cassert>
 #include "dna_to_2bit.hpp"
 #include "convert_rep_to_2bit_k11.hpp"
@@ -49,16 +51,15 @@ inline bool contains_nonATGC(std::string& seq) {
 /*
  Convert non-ATGC characters to any one char.
  */
-inline const char* convert_nonATGC_to_any(std::string& seq, char any) {
-    std::string converted;
-    for (char c : seq) {
+inline std::string convert_nonATGC_to_any(const std::string& seq, char any) {
+    // Returns a copy: the original returned c_str() of a local string, a dangling pointer.
+    std::string converted(seq);
+    for (char& c : converted) {
         if (c != 'A' && c != 'T' && c != 'G' && c != 'C') {
-            converted += any;
-        } else {
-            converted += c;
+            c = any;
         }
     }
-    return converted.c_str();
+    return converted;
 }
 
 
@@ -79,7 +80,7 @@ inline void dna_to_2bit_bidirectional_22(char* seq, ull& seqlen, const int& wind
     uint32_t bit2f=0;
     uint32_t bit2r=0;
     int nn=0;
-    for (int i=0; i < SHIFT_16_TO_11; i++) {
+    for (int i=0; i < REP_KMER_SIZE; i++) {  // was SHIFT_16_TO_11 (10): base 10 was skipped
         bit2f <<= 2;
         bit2f |= dna_to_2bitf_32[seq[i]];
         bit2r >>= 2;
@@ -145,7 +146,7 @@ int find_and_save_all_kmers(char* fa, char* out_mk, char* out_mi) {
     if (! infile.is_open()) { return 1; }
     
     // read fasta
-    std::vector<const char*> seqs;
+    std::vector<std::string> seqs;  // by value: storing seq.c_str() left every entry pointing at one reused buffer
     std::vector<ull> seqlens;
     std::string line;
     std::string seq;
@@ -163,7 +164,7 @@ int find_and_save_all_kmers(char* fa, char* out_mk, char* out_mi) {
                             seqlens.push_back(seq_size);
                         }
                     } else {
-                        seqs.push_back(seq.c_str());  // save in the vector
+                        seqs.push_back(seq);  // save a copy in the vector
                         seqlens.push_back(seq_size);
                     }
                 }
@@ -185,7 +186,7 @@ int find_and_save_all_kmers(char* fa, char* out_mk, char* out_mi) {
                 seqlens.push_back(seq.size());
             }
         } else {
-            seqs.push_back(seq.c_str());  // save in the vector
+            seqs.push_back(seq);  // save a copy in the vector
             seqlens.push_back(seq.size());
         }
     }
@@ -194,7 +195,7 @@ int find_and_save_all_kmers(char* fa, char* out_mk, char* out_mi) {
     std::vector<uint32_t> v;
     ull seqs_size=seqs.size();
     for (ull i=0; i < seqs_size; i++) {
-        dna_to_2bit_bidirectional_22((char*)seqs[i], seqlens[i], window_size, v);
+        dna_to_2bit_bidirectional_22(&seqs[i][0], seqlens[i], window_size, v);
     }
     
     // sort
@@ -209,25 +210,17 @@ int find_and_save_all_kmers(char* fa, char* out_mk, char* out_mi) {
         return 1;
     }
     
-    ull num_saved=0;
-    ull veclen=v.size();
-    size_t type_size=sizeof(uint32_t);
-    for (ull i=1; i < veclen; i++) {
-        if (! (v[i - 1] == v[i])) {
-            outfile.write((char*)&v[i - 1], type_size);
-            num_saved++;
-        }
-    }
-    if (! (v[veclen - 2] == v[veclen - 1])) {
-        outfile.write((char*)&v[veclen - 1], type_size);
-        num_saved++;
-    }
+    // unique k-mers (the original loop dropped the largest k-mer when it occurred more than once)
+    v.erase(std::unique(v.begin(), v.end()), v.end());
+    ull num_saved=v.size();
+    outfile.write((char*)v.data(), sizeof(uint32_t) * num_saved);
+    outfile.close();
     std::cout << num_saved << " k-mers found" << std::endl;
     
     // save redundant k-mers in output_prefix.mi
     std::ofstream outfile2;
     outfile2.open(out_mi);
-    if (! outfile.is_open()) {
+    if (! outfile2.is_open()) {
         return 1;
     }
     outfile2 << num_saved << std::endl;

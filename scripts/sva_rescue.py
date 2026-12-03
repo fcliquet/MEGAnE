@@ -412,10 +412,11 @@ def load_actions(args, filenames):
             os.path.abspath(args.ins_bed) != os.path.abspath(filenames.bp_final_g):
         return None
     out={}
-    for line in open(p):
-        if not line.startswith('#'):
-            f=line.split('\t')
-            out[f[0]]=f[1]
+    with open(p) as infile:
+        for line in infile:
+            if not line.startswith('#'):
+                f=line.split('\t')
+                out[f[0]]=f[1]
     return out
 
 

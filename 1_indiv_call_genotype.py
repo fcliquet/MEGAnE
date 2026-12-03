@@ -48,6 +48,9 @@ parser.add_argument('-keep', help='Optional. Specify if you do not want to delet
 parser.add_argument('-do_not_overwrite', help='Optional. Specify if you do NOT overwrite previous results.', action='store_true')
 parser.add_argument('-p', metavar='int', type=int, help='Optional. Number of threads. 3 or more is recommended. Default: 2', default=2)
 parser.add_argument('-v', '--version', action='version', version='MEGAnE %s %s' % (os.path.basename(__file__), version))
+parser.add_argument('-no_sva_rescue', help='Optional. Specify if you do not want the SVA rescue step (fcliquet/MEGAnE fork): one-sided SVA calls, reference-SVA filter (RefSVA), SVA genotype fix. With it, output is that of v1.0.0.beta with the reproducibility fixes of this fork.', action='store_true')
+parser.add_argument('-sva_rules', metavar='str', type=str, help='Optional. JSON file of SVA rescue rules, replacing the built-in ones (scripts/sva_rescue.py, DEFAULT_RULES).')
+parser.add_argument('-reproducible', help='Optional. Specify to get the same output from every run of the same input (fcliquet/MEGAnE fork): runs the two culling BLASTs with -mt_mode 1, which takes 2 to 3 times as long for them (30%% to 70%% more run time). Without it, a few near-equal BLAST hits can differ between runs.', action='store_true')
 parser.add_argument('-only_geno', action='store_true', help=argparse.SUPPRESS)
 parser.add_argument('-geno_custom_param', action='store_true', help=argparse.SUPPRESS)
 parser.add_argument('-threshold', metavar='int', type=int, help=argparse.SUPPRESS)
@@ -298,6 +301,10 @@ if args.only_geno is False:
         import after_processing
         after_processing.grouped_mei_to_bed(args, params, filenames)
         after_processing.retrieve_3transd_reads(args, params, filenames)
+        if args.no_sva_rescue is False and os.path.exists(filenames.bp_final_g) is True:
+            import sva_rescue
+            log.logger.info('SVA rescue started.')
+            sva_rescue.rescue(args, params, filenames)
         # del files
         utils.gzip_or_del(args, params, filenames.overhang_fa)
         utils.gzip_or_del(args, params, filenames.similar_rep_list)

@@ -1,0 +1,6 @@
+.git
+bench
+external
+helper_scripts
+docs
+*.so

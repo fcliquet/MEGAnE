@@ -25,6 +25,8 @@ side only, so no breakpoint pair forms. On the same genomes xTea finds 92% of SV
 | `rules/frozen_v1_R5.json` | rule set frozen on the tuning genomes (primary); `frozen_v1.json` is the same without the hybrid-only rule R5 |
 | `sva_genotype.py` | genotypes for the SVA calls added by `sva_rescue.py` with MEGAnE's own genotyper: `bed` adds them (`confidence:low`, so MEGAnE's fitted thresholds do not move) to the run's `MEI_final_gaussian.bed`, `merge` copies the copy numbers into the rescued VCF; `--undecided hom` calls undecided (CN 1.5) PASS SVAs homozygous |
 | `run_megane_geno.sh` | `call_genotype_38 -only_geno -only_ins` on `$WORK/geno/<label>/<sample>`, with depth and sex from the original run's log |
+| `check_rescue_port.py` | runs the in-pipeline rescue (`scripts/sva_rescue.py`) on a kept run and compares its added calls and decisions with the prototype's |
+| `compare_vcf.py` | regression check of two MEGAnE insertion VCFs of a genome, record by record (by ID), with the kind of each difference |
 | `sva_5prime.py` | for each site of the funnel table, the clipped reads at the SVA 5′ junction: how many, BLAST hits before thresholds, hexamer content, and the class of the 5′ end |
 
 ## Reproducibility: the repeat k-mer bug

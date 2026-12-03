@@ -7,6 +7,24 @@ MEGAnE (眼鏡 in Japanese) is pronounced like "mega" + "ne" as in "net." In Jap
   
 **Currently MEGAnE is beta version. Please use this version at your own risk.**  
   
+# This fork (fcliquet/MEGAnE)
+Upstream has been inactive since 2023. This fork, from tag v1.0.0.beta (the `shoheikojima/megane:v1.0.0.beta` image), adds:
+
+- **Reproducible calls.** Several steps depended on the order of files written by several threads, so calls, genotypes and hybrid-read counts varied between runs of the same genome:
+  - `cpp/convert_rep_to_2bit_k11.cpp` read freed memory, so the repeat 11-mers used to pick unmapped reads for BLAST (about 1% of the expected set) differed from run to run;
+  - `scripts/process_mapped_seq.py` kept the first of equally long mate reads; ties now go to the smallest read name;
+  - `scripts/parse_blastn_result.py` flipped breakpoint and strand in place across a read's genome hits, kept every hit instead of the best e-value ones (a stale variable), and compared e-values as text; the query file of the culling BLAST is now sorted, since `-culling_limit` hits depend on query order;
+  - `scripts/process_distant_read.py` dropped the last partial chunk of hybrid reads.
+
+  On 13 genomes the fixes leave accuracy unchanged and cut run time by about 7% (fewer unmapped reads go to BLAST); six repeat runs on four genomes gave byte-identical calls, filters and genotypes. One source remains: with several threads, the culling BLASTs can keep a different hit among near-equal ones (a few lines out of tens of thousands; in the benchmark, one Alu record's subfamily list in 13 genomes). `-reproducible` removes it with BLAST `-mt_mode 1`, at the cost of 30% to 70% more run time. Record IDs are line numbers of `breakpoint_pairs.txt`, whose read lists are in thread order.
+- **SVA rescue**, on by default (`-no_sva_rescue` turns it off; the output is then that of v1.0.0.beta with the fixes above). MEGAnE needs clipped reads aligned to the element at both breakpoints, and BLAST often fails on the 5' end of SVAs, so most SVAs were missed; reference SVAs gave false calls. `scripts/sva_rescue.py` adds one-sided SVA calls and others from MEGAnE's own intermediate files, filters SVA calls in or within 1 kb of a reference SVA (FILTER `RefSVA`), and calls homozygous the SVAs the genotyper leaves undecided. Changed or added records carry INFO `RESCUE=R0`–`R5`; Alu and L1 calls are unchanged except those relabelled SVA (R1).
+
+On nine 1000 Genomes high-coverage genomes not used for tuning, against the HGSVC3 long-read call set, SVA recall rises from 0.25 to 0.78 and precision from 0.65 to 0.87, with 96% of true SVAs genotyped right. The benchmark is in `bench/` (`bench/README.md`); unit tests run with `python -m unittest discover -s tests`.
+
+```
+docker build --platform linux/amd64 -t fcliquet/megane:1.1.0 .   # Dockerfile: the upstream image plus this fork's changes
+```
+  
 # Citation
 Mobile elements in human population-specific genome and phenotype divergence  
 Shohei Kojima et al, bioRxiv 2022.03.25.485726; doi: https://doi.org/10.1101/2022.03.25.485726

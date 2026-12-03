@@ -88,6 +88,8 @@ def process_reads(args, params, filenames):
                         tmp=process_bed(bed)
                         d.update(tmp)
                         bed=[]
+        if len(bed) >= 1:  # last, partial chunk: upstream dropped it, and which reads fell in it depended on the
+            d.update(process_bed('\n'.join(bed)))  # order of distant.txt, written by several threads (fcliquet/MEGAnE)
         del(simple)
         del(tes)
         del(retain)

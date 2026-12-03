@@ -13,6 +13,7 @@ from utils import parse_fasta
 import pybedtools
 from pybedtools import BedTool
 import log,traceback
+import sva_rescue
 
 
 def output_ins_bed_vcf(args, params, filenames, data):
@@ -64,6 +65,9 @@ def output_ins_bed_vcf(args, params, filenames, data):
         header.append('##INFO=<ID=MEI_rbp,Number=.,Type=String,Description="Mobile element info of right breakpint">\n')
         header.append('##INFO=<ID=CN_conf,Number=.,Type=String,Description="Confidence of genotyping (e.g. CN). H=high_confidence,L=low_confidence">\n')
         header.append('##FORMAT=<ID=CN,Number=1,Type=Integer,Description="Copy number genotype for imprecise events">\n')
+        actions=sva_rescue.load_actions(args, filenames)
+        if actions is not None:
+            header.extend(sva_rescue.HEADER)
         header.append('#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t%s\n' % input_sample)
         # retrieve ref seq
         bed=BedTool(''.join(bed), from_string=True)
@@ -103,6 +107,9 @@ def output_ins_bed_vcf(args, params, filenames, data):
                 filt='PASS'
             else:
                 filt=';'.join(filt)
+            svtype,cn,rinfo=ls[3],data.merged_res[id][0],''
+            if actions is not None:
+                svtype,filt,cn,rinfo=sva_rescue.apply_to_record(actions.get(new_id), svtype, filt, cn)
             left= int(ls[4].split(',')[0].replace('MEI_left:ref_pos=', ''))
             right= int(ls[5].split(',')[0].replace('MEI_right:ref_pos=', ''))
             homlen= (left - right) if left > right else 0
@@ -122,8 +129,8 @@ def output_ins_bed_vcf(args, params, filenames, data):
             out_bed.append('\t'.join(tmp) +'\n')
             if filt == 'PASS' and not data.merged_res[id][0] == 0:
                 count += 1
-            info='SVTYPE=%s;MEPRED=%s;HOMLEN=%d;MEI_rpos=%s;%s;CN_conf=%s' % (ls[3], mepred, homlen, ls[2], meinfo, data.merged_res[id][2])
-            vcfline='%s\t%d\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' % (ls[0], onebase_start, new_id, seq, '<INS:ME>', '.', filt, info, 'CN', data.merged_res[id][0])
+            info='SVTYPE=%s;MEPRED=%s;HOMLEN=%d;MEI_rpos=%s;%s;CN_conf=%s%s' % (svtype, mepred, homlen, ls[2], meinfo, data.merged_res[id][2], rinfo)
+            vcfline='%s\t%d\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' % (ls[0], onebase_start, new_id, seq, '<INS:ME>', '.', filt, info, 'CN', cn)
             out_vcf.append(vcfline)
         with open(filenames.ins_out_bed, 'w') as outfile:
             outfile.write(''.join(out_bed))

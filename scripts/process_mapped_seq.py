@@ -11,7 +11,7 @@ See file LICENSE for details.
 import os,shutil,log,traceback,logging
 from Bio.Blast.Applications import NcbiblastnCommandline
 import ctypes as ct
-import utils
+import utils,blastn
 
 
 def retrieve_mapped_seq(params, filenames):
@@ -42,7 +42,10 @@ def retrieve_mapped_seq(params, filenames):
                                 L_readnames[readname]=set()
                             L_readnames[readname].add(id)
 
-        # load longest reads
+        # load longest reads; ties (usual, reads share one length) go to the smallest read name, so the choice
+        # does not depend on the order of mapped.fa, which is written by several threads (fcliquet/MEGAnE)
+        def longer(seq, readname, cur):
+            return len(cur) == 0 or (len(seq), cur[0]) > (len(cur[1]), readname)
         with open(filenames.mapped_fa) as infile:
             for line in infile:
                 seq=next(infile).strip()
@@ -50,15 +53,11 @@ def retrieve_mapped_seq(params, filenames):
                 for readname in ls:
                     if readname in R_readnames:
                         for id in R_readnames[readname]:
-                            if len(R_read_lens[id]) == 0:
-                                R_read_lens[id]=[readname, seq]
-                            elif len(seq) > len(R_read_lens[id][1]):
+                            if longer(seq, readname, R_read_lens[id]):
                                 R_read_lens[id]=[readname, seq]
                     if readname in L_readnames:
                         for id in L_readnames[readname]:
-                            if len(L_read_lens[id]) == 0:
-                                L_read_lens[id]=[readname, seq]
-                            elif len(seq) > len(L_read_lens[id][1]):
+                            if longer(seq, readname, L_read_lens[id]):
                                 L_read_lens[id]=[readname, seq]
 
         max_lens={}
@@ -120,7 +119,7 @@ def remove_multimap(args, params, filenames, init_base):
 def blastn_for_mapped(args, params, q_path, db_path, outfpath):
     log.logger.debug('started')
     try:
-        NcbiblastnCommandline(db=db_path, query=q_path, evalue=params.blastn_evalue_for_mapped, perc_identity=params.blastn_ident_for_mapped, word_size=params.blastn_word_size_for_mapped, num_threads=args.p, culling_limit=2, outfmt=6, out=outfpath)()
+        blastn.run_culling(args, NcbiblastnCommandline(db=db_path, query=q_path, evalue=params.blastn_evalue_for_mapped, perc_identity=params.blastn_ident_for_mapped, word_size=params.blastn_word_size_for_mapped, num_threads=args.p, culling_limit=2, outfmt=6, out=outfpath))
     except:
         log.logger.error('\n'+ traceback.format_exc())
         exit(1)

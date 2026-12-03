@@ -6,6 +6,7 @@
 # image's copy, so Python changes run without rebuilding the image (the compiled .so files stay the image's).
 # With MEGANE_SO set to a directory of .so files (built by build_cpp.sh), each one replaces the image's
 # cpp/<name>.so; use it alone to test a C++ fix with the image's Python code.
+# MEGANE_ARGS adds options to call_genotype_38 (e.g. -no_sva_rescue).
 set -euo pipefail
 S=$1; LABEL=$2
 OUT=$WORK/runs/$LABEL/$S
@@ -32,9 +33,10 @@ mkdir -p "$WORK/runs/$LABEL"
   echo "sample=$S label=$LABEL host=$(hostname) start=$(date -Is)"
   echo "sif=$SIF pythonhashseed=$APPTAINERENV_PYTHONHASHSEED"
   echo "megane_src=${MEGANE_SRC:-none} commit=$( [ -n "${MEGANE_SRC:-}" ] && git -C "$MEGANE_SRC" describe --always --dirty || echo image)"
+  echo "megane_args=${MEGANE_ARGS:-none}"
   echo "megane_so=${MEGANE_SO:-none} $( [ -n "${MEGANE_SO:-}" ] && cd "$MEGANE_SO" && md5sum *.so | tr '\n' ' ')"
 } > "$WORK/runs/$LABEL/$S.run_info.txt"
 start=$(date +%s)
 apptainer exec "${BIND[@]}" "$SIF" call_genotype_38 -i "$CRAM" -fa "$REF" -mk "$MK" \
-  -outdir "$OUT" -sample_name "$S" -p "${SLURM_CPUS_PER_TASK:-4}" -keep
+  -outdir "$OUT" -sample_name "$S" -p "${SLURM_CPUS_PER_TASK:-4}" -keep ${MEGANE_ARGS:-}
 echo "WALL_SECONDS $(( $(date +%s) - start ))" | tee -a "$WORK/runs/$LABEL/$S.run_info.txt"

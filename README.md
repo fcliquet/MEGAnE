@@ -24,8 +24,10 @@ On nine 1000 Genomes high-coverage genomes not used for tuning, against the HGSV
 v1.1.1 tightens one rescue rule: calls rebuilt from breakpoint pairs that the read-count filter removed (R4) now also need a hybrid read with its mate in SVA. On 10 parent-child trios from a research cohort, most R4 calls without one were in a child only: in neither parent, not called by MELT and absent from every other genome. The change halves the SVA calls found in a child but in neither parent (13.2 to 8.7 per child) and, on the nine genomes above, moves SVA precision from 0.865 to 0.887 and recall from 0.775 to 0.767. The threshold was chosen after these genomes had been scored, so their figures are no longer a blind test of it. The benchmark is in `bench/` (`bench/README.md`); unit tests run with `python -m unittest discover -s tests`.
 
 ```
-docker build --platform linux/amd64 -t fcliquet/megane:1.1.1 .   # Dockerfile: the upstream image plus this fork's changes
+docker build --platform linux/amd64 -t fcliquet/megane:1.1.1-1 .   # Dockerfile: the upstream image plus this fork's changes
 ```
+
+Image `1.1.1-1` is v1.1.1 with `ps` added, which Nextflow needs to collect task metrics; MEGAnE itself is unchanged.
   
 # Citation
 Mobile elements in human population-specific genome and phenotype divergence  

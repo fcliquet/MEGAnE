@@ -19,10 +19,12 @@ Upstream has been inactive since 2023. This fork, from tag v1.0.0.beta (the `sho
   On 13 genomes the fixes leave accuracy unchanged and cut run time by about 7% (fewer unmapped reads go to BLAST); six repeat runs on four genomes gave byte-identical calls, filters and genotypes. One source remains: with several threads, the culling BLASTs can keep a different hit among near-equal ones (a few lines out of tens of thousands; in the benchmark, one Alu record's subfamily list in 13 genomes). `-reproducible` removes it with BLAST `-mt_mode 1`, at the cost of 30% to 70% more run time. Record IDs are line numbers of `breakpoint_pairs.txt`, whose read lists are in thread order.
 - **SVA rescue**, on by default (`-no_sva_rescue` turns it off; the output is then that of v1.0.0.beta with the fixes above). MEGAnE needs clipped reads aligned to the element at both breakpoints, and BLAST often fails on the 5' end of SVAs, so most SVAs were missed; reference SVAs gave false calls. `scripts/sva_rescue.py` adds one-sided SVA calls and others from MEGAnE's own intermediate files, filters SVA calls in or within 1 kb of a reference SVA (FILTER `RefSVA`), and calls homozygous the SVAs the genotyper leaves undecided. Changed or added records carry INFO `RESCUE=R0`–`R5`; Alu and L1 calls are unchanged except those relabelled SVA (R1).
 
-On nine 1000 Genomes high-coverage genomes not used for tuning, against the HGSVC3 long-read call set, SVA recall rises from 0.25 to 0.78 and precision from 0.65 to 0.87, with 96% of true SVAs genotyped right. The benchmark is in `bench/` (`bench/README.md`); unit tests run with `python -m unittest discover -s tests`.
+On nine 1000 Genomes high-coverage genomes not used for tuning, against the HGSVC3 long-read call set, SVA recall rises from 0.25 to 0.77 and precision from 0.65 to 0.89, with 96% of true SVAs genotyped right.
+
+v1.1.1 tightens one rescue rule: calls rebuilt from breakpoint pairs that the read-count filter removed (R4) now also need a hybrid read with its mate in SVA. On 10 parent-child trios from a research cohort, most R4 calls without one were in a child only: in neither parent, not called by MELT and absent from every other genome. The change halves the SVA calls found in a child but in neither parent (13.2 to 8.7 per child) and, on the nine genomes above, moves SVA precision from 0.865 to 0.887 and recall from 0.775 to 0.767. The threshold was chosen after these genomes had been scored, so their figures are no longer a blind test of it. The benchmark is in `bench/` (`bench/README.md`); unit tests run with `python -m unittest discover -s tests`.
 
 ```
-docker build --platform linux/amd64 -t fcliquet/megane:1.1.0 .   # Dockerfile: the upstream image plus this fork's changes
+docker build --platform linux/amd64 -t fcliquet/megane:1.1.1 .   # Dockerfile: the upstream image plus this fork's changes
 ```
   
 # Citation

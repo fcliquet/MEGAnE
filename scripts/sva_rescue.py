@@ -37,13 +37,15 @@ NEAR=100        # one call per site
 ADDED=('R3', 'R4', 'R5')
 ACTIONS_FILE='sva_rescue.txt'
 
-# rules frozen on HG00731, HG00732, HG00733, NA19240 (bench/rules/frozen_v1_R5.json); feature -> [min, max]
+# rules frozen on HG00731, HG00732, HG00733, NA19240 (bench/rules/frozen_v1_R5.json); feature -> [min, max].
+# v1.1.1 (bench/rules/v1_1_1.json): R4 also needs a hybrid read with an SVA mate. On 10 cohort trios, R4 calls
+# without one were mostly absent from both parents, from MELT and from every other genome.
 DEFAULT_RULES={
     'R0': [{'ref_sva_dist': [None, 999]}],
     'R2': [{'ref_sva_dist': [1000, None]}],
     'R3': [{'ref_sva_dist': [1000, None], 'hyb_sva': [2, None], 'polya_any': [1, None], 'sva_clips': [1, None],
             'clips_opp_any': [1, None]}],
-    'R4': [{'ref_sva_dist': [1000, None], 'chim_total': [8, None]}],
+    'R4': [{'ref_sva_dist': [1000, None], 'chim_total': [8, None], 'hyb_sva': [1, None]}],
     'R1': [{'ref_sva_dist': [1000, None]}],
     'R5': [{'ref_sva_dist': [1000, None], 'hyb_sva': [5, None], 'hyb_right_minus': [1, None], 'polya_opp': [2, None]}],
 }

@@ -3,7 +3,8 @@
 
     check_rescue_port.py --run-dir $WORK/runs/kmerfix/S --bench-bed $WORK/geno/frozen_v1_R5/S/MEI_final_gaussian.bed \
         --bench-vcf $WORK/rescued/frozen_v1_R5/S.vcf --rep docs/Dfam3.2_human.rep --repout <RepeatMasker .out> \
-        --repremove docs/human_non_ME_rep_headers.txt --cytoband $CYTOBAND --workdir /tmp/x
+        --repremove docs/human_non_ME_rep_headers.txt --cytoband $CYTOBAND --workdir /tmp/x \
+        --sva-rules bench/rules/frozen_v1_R5.json
 
 Runs sva_rescue.rescue() on the run's intermediate files (gzipped by -keep) and a copy of its
 MEI_final_gaussian.bed, then compares the added BED lines with those of sva_genotype.py bed, and the R0, R1 and
@@ -37,6 +38,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for k in ("run-dir", "bench-bed", "bench-vcf", "rep", "repout", "repremove", "cytoband", "workdir"):
         ap.add_argument("--" + k, required=True)
+    ap.add_argument("--sva-rules", help="rules JSON; the default rules changed in v1.1.1, so pass "
+                    "bench/rules/frozen_v1_R5.json to compare with the prototype")
     a = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     log.logger = logging.getLogger("check")
@@ -52,7 +55,7 @@ def main():
         setattr(fn, k, os.path.join(a.run_dir, name))
     fn.bp_final_g = final
     args = NS()
-    args.outdir, args.sva_rules, args.rep, args.repout = a.workdir, None, a.rep, a.repout
+    args.outdir, args.sva_rules, args.rep, args.repout = a.workdir, a.sva_rules, a.rep, a.repout
     args.rep_headers_to_be_removed = {l.strip().replace(" ", "_") for l in open(a.repremove) if l.strip()}
     sva_rescue.rescue(args, None, fn)
 

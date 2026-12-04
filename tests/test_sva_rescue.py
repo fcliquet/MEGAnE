@@ -36,6 +36,11 @@ class Helpers(unittest.TestCase):
         self.assertFalse(R.passes(dict(r), {'chim_total': [8, None]}))  # no read counts: chim_total 0
         self.assertFalse(R.passes(dict(r), {'missing': [0, None]}))
 
+    def test_default_r4_needs_an_sva_hybrid_read(self):
+        r = {'ref_sva_dist': 5000, 'chim_total': 20}
+        self.assertFalse(any(R.passes(dict(r, hyb_sva=0), alt) for alt in R.DEFAULT_RULES['R4']))
+        self.assertTrue(any(R.passes(dict(r, hyb_sva=1), alt) for alt in R.DEFAULT_RULES['R4']))
+
     def test_derived_chim_total_skips_na(self):
         self.assertEqual(R.derived({'chim_L': '5', 'chim_R': 'NA'})['chim_total'], 5)
 

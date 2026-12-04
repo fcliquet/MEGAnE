@@ -6,7 +6,7 @@
 #  - scripts/sva_rescue.py and the VCF writers: SVA rescue (on by default; -no_sva_rescue turns it off).
 # The base image provides Python 3.7, samtools 1.14, BLAST 2.12, the compiled htslib-based libraries, the BLAST
 # database and RepeatMasker output of GRCh38_full_analysis_set_plus_decoy_hla, and the call_genotype_38 wrapper.
-#   docker build --platform linux/amd64 -t fcliquet/megane:1.1.0 .
+#   docker build --platform linux/amd64 -t fcliquet/megane:1.1.1 .
 FROM shoheikojima/megane:v1.0.0.beta
 
 COPY 0_build_kmer_set.py 1_indiv_call_genotype.py 2_joint_calling.py 3_reshape_vcf_for_imputation.py init.py \
@@ -19,6 +19,6 @@ COPY tests /usr/local/bin/MEGAnE/tests
 RUN cd /usr/local/bin/MEGAnE && python -m unittest discover -s tests
 
 LABEL org.opencontainers.image.source="https://github.com/fcliquet/MEGAnE" \
-      org.opencontainers.image.version="1.1.0" \
+      org.opencontainers.image.version="1.1.1" \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.description="MEGAnE v1.0.0.beta with reproducibility fixes and SVA rescue"

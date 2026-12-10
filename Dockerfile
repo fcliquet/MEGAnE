@@ -6,7 +6,7 @@
 #  - scripts/sva_rescue.py and the VCF writers: SVA rescue (on by default; -no_sva_rescue turns it off).
 # The base image provides Python 3.7, samtools 1.14 (replaced here by 1.21, see below), BLAST 2.12, the compiled htslib-based libraries, the BLAST
 # database and RepeatMasker output of GRCh38_full_analysis_set_plus_decoy_hla, and the call_genotype_38 wrapper.
-#   docker build --platform linux/amd64 -t fcliquet/megane:1.1.1-2 .
+#   docker build --platform linux/amd64 -t fcliquet/megane:1.1.2 .
 FROM shoheikojima/megane:v1.0.0.beta
 
 # ps, which Nextflow needs to collect task metrics. The base is Debian 9, whose archive's signing keys have
@@ -57,6 +57,6 @@ COPY tests /usr/local/bin/MEGAnE/tests
 RUN cd /usr/local/bin/MEGAnE && python -m unittest discover -s tests
 
 LABEL org.opencontainers.image.source="https://github.com/fcliquet/MEGAnE" \
-      org.opencontainers.image.version="1.1.1-2" \
+      org.opencontainers.image.version="1.1.2" \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.description="MEGAnE v1.0.0.beta with reproducibility fixes, SVA rescue and CRAM 3.1 input"

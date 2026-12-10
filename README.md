@@ -23,11 +23,13 @@ On nine 1000 Genomes high-coverage genomes not used for tuning, against the HGSV
 
 v1.1.1 tightens one rescue rule: calls rebuilt from breakpoint pairs that the read-count filter removed (R4) now also need a hybrid read with its mate in SVA. On 10 parent-child trios from a research cohort, most R4 calls without one were in a child only: in neither parent, not called by MELT and absent from every other genome. The change halves the SVA calls found in a child but in neither parent (13.2 to 8.7 per child) and, on the nine genomes above, moves SVA precision from 0.865 to 0.887 and recall from 0.775 to 0.767. The threshold was chosen after these genomes had been scored, so their figures are no longer a blind test of it. The benchmark is in `bench/` (`bench/README.md`); unit tests run with `python -m unittest discover -s tests`.
 
+v1.1.2 fixes the genotyper's fallback when a genome's depth-ratio density shows a single peak. For each insertion, MEGAnE compares the depth over the target-site duplication with the flanking depth, and fits the distribution of these ratios to place the heterozygous and homozygous peaks. When no valley separates them, v1.0.0.beta set the low outlier cut at `1 + peak × 0.25` instead of `1 + (peak − 1) × 0.25`, about 1.34 instead of 1.09, so most heterozygous calls of that genome were filtered as depth outliers (FILTER `D`). It happens in a few genomes, always the same ones: HG00096 among the benchmark's 21 (389 Alu calls filtered `D`, against at most about 20 in the others) and one of 46 genomes of a research cohort, where 92% of its `D` calls were PASS calls in a parent. In both, only FILTER changes, on heterozygous calls: sites and genotypes stay. HG00096's PASS recall against HGSVC3 rises from 0.636 to 0.889 and its precision from 0.877 to 0.886; it is one of the nine held-out genomes, whose pooled SVA precision and recall become 0.889 and 0.779 (v1.1.1: 0.887 and 0.767), and all classes together 0.886 and 0.888 (0.886 and 0.864). Genomes whose fit finds both peaks are unchanged.
+
 ```
-docker build --platform linux/amd64 -t fcliquet/megane:1.1.1-1 .   # Dockerfile: the upstream image plus this fork's changes
+docker build --platform linux/amd64 -t fcliquet/megane:1.1.2 .   # Dockerfile: the upstream image plus this fork's changes
 ```
 
-Image `1.1.1-1` is v1.1.1 with `ps` added, which Nextflow needs to collect task metrics; MEGAnE itself is unchanged.
+The image adds to MEGAnE `ps`, which Nextflow needs to collect task metrics, and reads CRAM 3.1: pysam 0.21.0, samtools 1.21, and the C++ readers relinked against htslib 1.21 (the base's pysam 0.15.2, samtools 1.14 and htslib 1.14 fail on CRAM 3.1 files written by recent samtools). Earlier images: `1.1.1-1` (v1.1.1 with `ps`), `1.1.1-2` (the same, reading CRAM 3.1).
   
 # Citation
 Mobile elements in human population-specific genome and phenotype divergence  

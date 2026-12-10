@@ -33,7 +33,7 @@ import os,sys,glob,gzip,argparse
 import collections
 
 
-version='v1.1.1 2026/12/04'
+version='v1.1.2 2026/12/10'
 
 
 parser=argparse.ArgumentParser(description='')

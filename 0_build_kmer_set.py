@@ -11,7 +11,7 @@ import os,sys,datetime,argparse,glob,shutil,logging
 import ctypes as ct
 
 # version
-version='v1.1.1 2026/12/04'
+version='v1.1.2 2026/12/10'
 
 # args
 parser=argparse.ArgumentParser(description='')

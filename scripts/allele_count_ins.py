@@ -206,6 +206,21 @@ def limit(args, params, filenames, data):
         exit(1)
 
 
+def tsd_fallback_thresholds(highest_x, outlier_low_coeff):
+    """TSD depth-ratio thresholds when the density shows no separate mono- and bi-allelic peaks.
+
+    highest_x is the ratio at the density's highest point. Returns (threshold, mono_high_conf,
+    bi_high_conf, outlier_low), all placed on (highest_x - 1) like the fitted case places them on
+    (peak - 1). v1.0.0.beta set outlier_low to 1 + highest_x * coeff, about 1.34 for a peak near
+    1.37 instead of about 1.09, which flagged most heterozygous calls as depth outliers (FILTER D).
+    """
+    over = highest_x - 1
+    return (over * 1.5 + 1,  # would be corner cases
+            over * 1.333 + 1,
+            over * 1.666 + 1,
+            1 + over * outlier_low_coeff)
+
+
 # main
 def evaluate_tsd_depth(args, params, filenames):
     log.logger.debug('started')
@@ -457,16 +472,12 @@ def evaluate_tsd_depth(args, params, filenames):
                 tsd_bi_high_conf_threshold=   (bi_peak   + tsd_threshold + tsd_threshold) / 3
                 tsd_outlier_low_threshold= 1 + ((mono_peak - 1) * params.tsd_outlier_low_coeff)
             else:
-                tsd_threshold= ((highest[0] - 1) * 1.5) + 1  # would be corner cases
-                tsd_mono_high_conf_threshold= ((highest[0] - 1) * 1.333) + 1
-                tsd_bi_high_conf_threshold=   ((highest[0] - 1) * 1.666) + 1
-                tsd_outlier_low_threshold= 1 + (highest[0] * params.tsd_outlier_low_coeff)
+                tsd_threshold,tsd_mono_high_conf_threshold,tsd_bi_high_conf_threshold,tsd_outlier_low_threshold= \
+                    tsd_fallback_thresholds(highest[0], params.tsd_outlier_low_coeff)
                 log.logger.debug('tsd_kernel fitting failed,peaks=%s,bottoms=%s,highest=%s' % (peaks, bottoms, highest))
         else:
-            tsd_threshold= ((highest[0] - 1) * 1.5) + 1  # would be corner cases
-            tsd_mono_high_conf_threshold= ((highest[0] - 1) * 1.333) + 1
-            tsd_bi_high_conf_threshold=   ((highest[0] - 1) * 1.666) + 1
-            tsd_outlier_low_threshold= 1 + (highest[0] * params.tsd_outlier_low_coeff)
+            tsd_threshold,tsd_mono_high_conf_threshold,tsd_bi_high_conf_threshold,tsd_outlier_low_threshold= \
+                tsd_fallback_thresholds(highest[0], params.tsd_outlier_low_coeff)
             log.logger.debug('tsd_kernel fitting failed,peaks=%s,bottoms=%s,highest=%s' % (peaks, bottoms, highest))
         if args.only_geno_precall is True:
             tsd_outlier_low_threshold=params.tsd_outlier_low_for_precall

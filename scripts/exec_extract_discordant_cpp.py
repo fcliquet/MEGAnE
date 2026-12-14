@@ -49,6 +49,13 @@ def extract_discordant(args, params, filenames, init_base):
 def extract_unmapped(args, params, filenames, init_base):
     log.logger.debug('started')
     try:
+        # extract_unmapped.so reads only RNAME '*', i.e. reads of fully unmapped pairs (an unmapped read with a
+        # mapped mate sits at its mate's position and is written by extract_discordant.so). Unless
+        # -keep_unmapped_pairs, skip it and leave the empty file that concat_for_ins expects (fcliquet/MEGAnE fork).
+        if getattr(args, 'keep_unmapped_pairs', True) is False:
+            open(filenames.unmapped_fa + str(args.p) + '.txt', 'w').close()
+            log.logger.info('Reads of fully unmapped pairs skipped (-keep_unmapped_pairs to search them).')
+            return
         stdout=os.dup(1)  # copy stdout stream
         os.dup2(logging._handlerList[2]().stream.fileno(), 1)  # change stdout stream to logger
         so='%s/cpp/extract_unmapped.so' % init_base

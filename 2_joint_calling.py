@@ -12,7 +12,7 @@ import os,sys,datetime,argparse,glob,shutil,logging
 
 
 # version
-version='v1.1.2 2026/12/10'
+version='v1.2.0 2026/12/14'
 
 
 # args
